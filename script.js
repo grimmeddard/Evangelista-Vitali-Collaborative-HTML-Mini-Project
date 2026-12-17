@@ -1,27 +1,50 @@
 const form = document.getElementById("search-form");
 const results = document.getElementById("results");
 const statusText = document.getElementById("status");
+const pagination = document.getElementById("pagination");
 
-form.addEventListener("submit", async function (event) {
+let search = "";
+let page = 1;
+let totalPages = 1;
+let locale = false;
+
+const limit = 12;
+
+form.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const search = document.getElementById("search")
+    search = document.getElementById("search")
         .value.trim().toLowerCase();
 
+    page = 1;
+    locale = false;
+
+    cercaOpere();
+});
+
+async function cercaOpere() {
+
     results.replaceChildren();
+    pagination.replaceChildren();
     statusText.textContent = "Caricamento...";
 
     let data;
-    let locale = false;
 
     try {
+        if (locale) {
+            throw new Error("Catalogo locale");
+        }
+
         const url = new URL(
             "https://api.artic.edu/api/v1/artworks/search"
         );
 
         url.searchParams.set("q", search);
-        url.searchParams.set("limit", "12");
-        url.searchParams.set("query[term][is_public_domain]", "true");
+        url.searchParams.set("limit", limit);
+        url.searchParams.set("page", page);
+        url.searchParams.set(
+            "query[term][is_public_domain]", "true"
+        );
         url.searchParams.set(
             "fields", "id,title,artist_display,image_id"
         );
@@ -34,29 +57,38 @@ form.addEventListener("submit", async function (event) {
 
         data = await response.json();
 
+        totalPages = Math.min(
+            data.pagination.total_pages, 83
+        );
+
     } catch (error) {
 
         try {
+            if (!locale) page = 1;
+
+            locale = true;
+
             const response = await fetch("./artworks.json");
-
-            if (!response.ok) {
-                throw new Error("Catalogo non disponibile");
-            }
-
             data = await response.json();
 
-            data.data = data.data.filter(opera => {
+            const opere = data.data.filter(opera => {
                 const titolo = opera.title || "";
                 const artista = opera.artist_display || "";
 
                 return (titolo + " " + artista)
                     .toLowerCase().includes(search);
-            }).slice(0, 12);
+            });
 
-            locale = true;
+            totalPages = Math.ceil(opere.length / limit);
+
+            data.data = opere.slice(
+                (page - 1) * limit,
+                page * limit
+            );
 
         } catch (error) {
-            statusText.textContent = error.message;
+            statusText.textContent =
+                "Catalogo non disponibile.";
             return;
         }
     }
@@ -72,6 +104,7 @@ form.addEventListener("submit", async function (event) {
         card.className = "artwork";
 
         if (opera.image_id) {
+
             const img = document.createElement("img");
 
             img.src = data.config.iiif_url +
@@ -81,18 +114,18 @@ form.addEventListener("submit", async function (event) {
             img.alt = opera.title;
             img.loading = "lazy";
 
-           img.onerror = function () {
-
             img.onerror = function () {
-            img.replaceWith(
-            document.createTextNode(
-                "Immagine non disponibile"
-            )
-        );
-    };
 
-    img.src = "images/" + opera.id + ".jpg";
-};
+                img.onerror = function () {
+                    img.replaceWith(
+                        document.createTextNode(
+                            "Immagine non disponibile"
+                        )
+                    );
+                };
+
+                img.src = "images/" + opera.id + ".jpg";
+            };
 
             card.appendChild(img);
         }
@@ -107,4 +140,37 @@ form.addEventListener("submit", async function (event) {
         card.append(title, artist);
         results.appendChild(card);
     });
-});
+
+    mostraPaginazione();
+}
+
+function mostraPaginazione() {
+
+    if (totalPages <= 1) return;
+
+    const precedente = document.createElement("button");
+    precedente.textContent = "Precedente";
+    precedente.disabled = page === 1;
+
+    precedente.onclick = function () {
+        page--;
+        cercaOpere();
+    };
+
+    const numero = document.createElement("span");
+    numero.textContent = "Pagina " + page +
+        " di " + totalPages;
+
+    const successiva = document.createElement("button");
+    successiva.textContent = "Successiva";
+    successiva.disabled = page >= totalPages;
+
+    successiva.onclick = function () {
+        page++;
+        cercaOpere();
+    };
+
+    pagination.append(
+        precedente, numero, successiva
+    );
+}
