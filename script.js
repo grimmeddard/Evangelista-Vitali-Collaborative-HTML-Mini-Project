@@ -103,32 +103,36 @@ async function cercaOpere() {
         const card = document.createElement("div");
         card.className = "artwork";
 
-        if (opera.image_id) {
+       if (opera.image_id) {
 
-            const img = document.createElement("img");
+    const img = document.createElement("img");
 
-            img.src = data.config.iiif_url +
-                "/" + opera.image_id +
-                "/full/843,/0/default.jpg";
+    const original = data.config.iiif_url +
+        "/" + opera.image_id +
+        "/full/843,/0/default.jpg";
 
-            img.alt = opera.title;
-            img.loading = "lazy";
+    img.src = locale
+        ? "images/" + opera.id + ".jpg"
+        : original;
 
-            img.onerror = function () {
+    img.alt = opera.title;
+    img.loading = "lazy";
 
-                img.onerror = function () {
-                    img.replaceWith(
-                        document.createTextNode(
-                            "Immagine non disponibile"
-                        )
-                    );
-                };
+    img.onerror = function () {
 
-                img.src = "images/" + opera.id + ".jpg";
-            };
+        const link = document.createElement("a");
 
-            card.appendChild(img);
-        }
+        link.href = original;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Visualizza opera originale";
+        link.style.color = "#c6a674";
+
+        img.replaceWith(link);
+    };
+
+    card.appendChild(img);
+}
 
         const title = document.createElement("h3");
         title.textContent = opera.title;
