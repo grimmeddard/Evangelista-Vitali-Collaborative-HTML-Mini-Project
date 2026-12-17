@@ -50,3 +50,7 @@ collaborativa de github.
 I dati delle opere provengono dall'API pubblica del Art Institute of Chicago.
 https://api.artic.edu/docs/
 Alcune immagini di pubblico dominio provengono da wikimedia.
+
+## url del sito 
+
+https://grimmeddard.github.io/Evangelista-Vitali-Collaborative-HTML-Mini-Project/
