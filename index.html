@@ -2,8 +2,11 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtHub - Home</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <h1>Il nostro progetto </h1>
 
@@ -13,6 +16,20 @@
         <a href="contact.html">Contatti</a>
     </nav>
 
-    <p>Benvenuti nel nostro sito!</p>
+    <p>Esplora il mondo dell'arte.</p>
+
+    <form id="search-form">
+        <input type="search" id="search"
+            placeholder="Cerca un'opera o un artista..."
+            required>
+        <button type="submit">Cerca</button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <div id="results"></div>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
