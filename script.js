@@ -22,6 +22,20 @@ form.addEventListener("submit", function (event) {
     cercaOpere();
 });
 
+document.getElementById("filter-form")
+    .addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        search = document.getElementById("search")
+            .value.trim().toLowerCase();
+
+        page = 1;
+        locale = true;
+
+        cercaOpere();
+    });
+
 async function cercaOpere() {
 
     results.replaceChildren();
@@ -68,16 +82,48 @@ async function cercaOpere() {
 
             locale = true;
 
-            const response = await fetch("./artworks.json");
+            const response = await fetch("./artworks_extended.json");
             data = await response.json();
+const artistaFiltro = document
+    .getElementById("artist-filter")
+    .value.toLowerCase().trim();
 
-            const opere = data.data.filter(opera => {
-                const titolo = opera.title || "";
-                const artista = opera.artist_display || "";
+const periodoFiltro = document
+    .getElementById("period-filter").value;
 
-                return (titolo + " " + artista)
-                    .toLowerCase().includes(search);
-            });
+const tecnicaFiltro = document
+    .getElementById("medium-filter")
+    .value.toLowerCase().trim();
+
+const opere = data.data.filter(opera => {
+
+    const titolo = (opera.title || "").toLowerCase();
+
+    const artista = (opera.artist_display || "")
+        .toLowerCase();
+
+    const tecnica = (opera.medium_display || "")
+        .toLowerCase();
+
+    const anno = opera.date_start;
+
+    const ricerca = (titolo + " " + artista)
+        .includes(search);
+
+    const filtroArtista = artista.includes(artistaFiltro);
+
+    const filtroTecnica = tecnica.includes(tecnicaFiltro);
+
+    const filtroPeriodo = !periodoFiltro ||
+        (anno != null &&
+         anno >= Number(periodoFiltro) &&
+         anno <= Number(periodoFiltro) + 99);
+
+    return ricerca &&
+        filtroArtista &&
+        filtroTecnica &&
+        filtroPeriodo;
+});
 
             totalPages = Math.ceil(opere.length / limit);
 

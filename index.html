@@ -26,9 +26,43 @@
     </form>
 
     <p id="status" role="status"></p>
+<div class="catalogue">
 
-    <div id="results"></div>
-    <div id="pagination"></div>
+    <aside class="filters">
+        <h2>Filtri</h2>
+
+        <form id="filter-form">
+
+            <label for="artist-filter">Artista</label>
+            <input id="artist-filter" type="text"
+                   placeholder="Tutti gli artisti">
+
+            <label for="period-filter">Periodo</label>
+            <select id="period-filter">
+                <option value="">Tutti i periodi</option>
+                <option value="1400">1400–1499</option>
+                <option value="1500">1500–1599</option>
+                <option value="1600">1600–1699</option>
+                <option value="1700">1700–1799</option>
+                <option value="1800">1800–1899</option>
+                <option value="1900">1900–1999</option>
+            </select>
+
+            <label for="medium-filter">Tecnica</label>
+            <input id="medium-filter" type="text"
+                   placeholder="Es. Oil on canvas">
+
+            <button type="submit">Applica filtri</button>
+
+        </form>
+    </aside>
+
+    <section class="gallery">
+        <div id="results"></div>
+        <div id="pagination"></div>
+    </section>
+
+</div>
 
     <script src="script.js"></script>
 
