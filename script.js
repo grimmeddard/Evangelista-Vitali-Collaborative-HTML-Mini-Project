@@ -186,9 +186,16 @@ const opere = data.data.filter(opera => {
         const artist = document.createElement("p");
         artist.textContent = opera.artist_display
             || "Artista sconosciuto";
+const detailsButton = document.createElement("button");
 
-        card.append(title, artist);
-        results.appendChild(card);
+detailsButton.textContent = "Dettagli";
+
+detailsButton.onclick = function () {
+    mostraDettagli(opera);
+};
+
+card.append(title, artist, detailsButton);
+results.appendChild(card);
     });
 
     mostraPaginazione();
@@ -224,3 +231,54 @@ function mostraPaginazione() {
         precedente, numero, successiva
     );
 }
+const dialog = document.getElementById("artwork-details");
+
+function mostraDettagli(opera) {
+
+    const img = document.getElementById("detail-image");
+
+    img.hidden = false;
+    img.src = "images/" + opera.id + ".jpg";
+    img.alt = opera.title;
+
+    img.onerror = function () {
+        img.hidden = true;
+    };
+
+    document.getElementById("detail-title")
+        .textContent = opera.title;
+
+    document.getElementById("detail-artist")
+        .textContent = opera.artist_display
+        || "Artista sconosciuto";
+
+    document.getElementById("detail-date")
+        .textContent = "Data: " +
+        (opera.date_display || "Non disponibile");
+
+    document.getElementById("detail-medium")
+        .textContent = "Tecnica: " +
+        (opera.medium_display || "Non disponibile");
+
+    document.getElementById("detail-origin")
+        .textContent = "Origine: " +
+        (opera.place_of_origin || "Non disponibile");
+
+    document.getElementById("detail-dimensions")
+        .textContent = "Dimensioni: " +
+        (opera.dimensions || "Non disponibili");
+
+    document.getElementById("detail-credit")
+        .textContent = "Crediti: " +
+        (opera.credit_line || "Art Institute of Chicago");
+
+    document.getElementById("detail-source")
+        .href = "https://www.artic.edu/artworks/" + opera.id;
+
+    dialog.showModal();
+}
+
+document.getElementById("close-details")
+    .onclick = function () {
+        dialog.close();
+    };
